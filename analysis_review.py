@@ -247,7 +247,7 @@ def map_expected_workflows_to_runid(workflow_info, case_workflows):
     sequencing_workflows = ['casava', 'bcl2fastq', 'fileimportforanalysis', 'fileimport', 'import_fastq']
     gridss_workflows = ['gridss_matched', 'gridss'] 
     bwa_workflows = ['bwaMem', 'bwamem2']  
-       
+    mavis_workflows = ['mavis', 'mavis3']   
     
     # map the workflow run ids of production workflows to the expected workflows
     D = {}
@@ -273,6 +273,15 @@ def map_expected_workflows_to_runid(workflow_info, case_workflows):
                         if key not in D:
                             D[key] = []
                         D[key].append(wfrunid)
+            
+            # mavis may labeled mavis but actual workflow may be mavis3 
+            elif workflow in mavis_workflows:
+                for key in mavis_workflows:
+                    if key == workflow_info[wfrunid]:
+                        if key not in D:
+                            D[key] = []
+                        D[key].append(wfrunid)
+            
             # bwaMem may be indicated in the assay/pipeline but bwaMem and/or bwamem2
             # might be running in production
             elif workflow in bwa_workflows:
@@ -294,7 +303,8 @@ def map_expected_workflows_to_runid(workflow_info, case_workflows):
         del D['gridss_matched']
     if 'bwamem2' in D and len(D['bwamem2']) != 0 and 'bwaMem' in D and len(D['bwaMem']) == 0:
         del D['bwaMem']
-    
+    if 'mavis3' in D and len(D['mavis3']) != 0 and 'mavis' in D and len(D['mavis']) == 0:
+        del D['mavis']
             
     return D
 
@@ -727,6 +737,10 @@ def find_production_workflow(production_workflows, d):
     # bwaMem may be indicated in the assay but the actual workflow might be bwMem or bwamem2
     bwa_workflows = ['bwaMem', 'bwamem2']
 
+    # mavis may be indicated in the assay but the actual workflow might be mavis or mavis3
+    mavis_workflows = ['mavis', 'mavis3']
+
+
     workflow = d['workflow']
     expected_lims = d['limsids']
     expected_samples = d['sampleid']
@@ -756,6 +770,12 @@ def find_production_workflow(production_workflows, d):
                 if key in production_workflows:
                     data = find_workflow_runid(production_workflows, key, test, expected_samples, expected_lims)
 
+    elif workflow in mavis_workflows:
+        # find the gridss workflow as it may differ from assay
+        for key in mavis_workflows:
+            if key in production_workflows:
+                data = find_workflow_runid(production_workflows, key, test, expected_samples, expected_lims)
+ 
     else:
         if workflow in production_workflows:
             data = find_workflow_runid(production_workflows, workflow, test, expected_samples, expected_lims)
