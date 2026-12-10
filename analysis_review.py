@@ -751,12 +751,19 @@ def find_production_workflow(production_workflows, d):
         for key in sequencing_workflows:
             if key in production_workflows:
                 data = find_workflow_runid(production_workflows, key, test, expected_samples, expected_lims)
+                # each key might be in production (ie miuxed import_fastq and bcl2fastq)
+                # continue searching only if data is not found
+                if data:
+                    break
                 
     elif workflow in gridss_workflows:
         # find the gridss workflow as it may differ from assay
         for key in gridss_workflows:
             if key in production_workflows:
                 data = find_workflow_runid(production_workflows, key, test, expected_samples, expected_lims)
+                # keep searching only if data is not found in case there are mixed workflows
+                if data:
+                    break
                 
     elif workflow in bwa_workflows:
         # bwaMem and bwmem2 may both have been running in production
@@ -769,13 +776,19 @@ def find_production_workflow(production_workflows, d):
             for key in bwa_workflows:
                 if key in production_workflows:
                     data = find_workflow_runid(production_workflows, key, test, expected_samples, expected_lims)
+                    # keep searching only if data is not found in case there are mixed workflows
+                    if data:
+                        break
 
     elif workflow in mavis_workflows:
         # find the gridss workflow as it may differ from assay
         for key in mavis_workflows:
             if key in production_workflows:
                 data = find_workflow_runid(production_workflows, key, test, expected_samples, expected_lims)
- 
+                # keep searching only if data is not found in case there are mixed workflows
+                if data:
+                    break
+
     else:
         if workflow in production_workflows:
             data = find_workflow_runid(production_workflows, workflow, test, expected_samples, expected_lims)
