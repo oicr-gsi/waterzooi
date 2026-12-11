@@ -1166,7 +1166,6 @@ def get_sequences_to_download(sequences, platform_names, platforms):
     
 
 
-
 def get_data_release_approval_signoff(signoffs, case_id):
     '''
     (dict, str) -> dict
@@ -1179,13 +1178,20 @@ def get_data_release_approval_signoff(signoffs, case_id):
     - case_id (str): Case identifier
     '''
          
-    if case_id in signoffs and 'release_approval' in signoffs[case_id] and \
-      'Data Release' in signoffs[case_id]['release_approval'] and \
-      signoffs[case_id]['release_approval']['Data Release']['qcpassed']:
-        data_release = True
-    else:
-        data_release = False         
-            
+    # set data_release so it doesn't get updated back to False 
+    # when MOH or Data Release signed off is not completed
+    # MOH: used for release of data to MOH group
+    # Data Release: used for non-MOH group
+    # same case can have one or both
+    data_release = False         
+    
+    if case_id in signoffs and 'release_approval' in signoffs[case_id]:
+        for k in signoffs[case_id]['release_approval']:
+            if 'data release' in k.lower() or 'moh' in k.lower():
+                # consider release approval if at least one approval is signed off
+                if signoffs[case_id]['release_approval'][k]['qcpassed']:
+                    data_release = True
+                
     return {case_id: data_release}    
 
 
